@@ -197,7 +197,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
   catalog=await gzipJSON('catalog.json.gz',25000);
   if(!catalog.stations||!Array.isArray(catalog.paths))throw Error('站序格式錯誤');
   $('catalogdate').textContent='站序資料 '+catalog.dates.blobbus.split(' ')[0];render();refresh();updateWeather();autoLocate();
-  setInterval(()=>{if(!document.hidden){render();refresh()}},25000);
+  setInterval(()=>{if(!document.hidden){render();refresh()}},5000);
  }catch(e){$('boards').replaceChildren(el('div','placeholder','無法載入站牌資料，請重新整理。'));$('locstatus').textContent='站牌資料載入失敗';console.error(e)}
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
