@@ -8,3 +8,17 @@
 .wx-chevron{margin-left:auto;font-size:17px;line-height:1}.weather[open] .wx-chevron{transform:rotate(180deg)}
 .wx-details{padding:3px 12px 10px;border-top:1px solid #d5e4dc;font-size:14px}.wx-details>div{display:grid;grid-template-columns:6em 1fr;gap:7px;margin:7px 0}.wx-details strong{font-weight:600}.wx-details p{font-size:13px;color:#496052;line-height:1.45;margin:10px 0 0}
 @media(max-width:390px){.weather summary{gap:6px;padding:9px 10px}#wx-temp{font-size:20px}#wx-forecast{margin-left:0}}
+
+/* Destination identity stays consistent regardless of recommendation. */
+.direction-daan{--direction:#1858a0;--tint:#eaf3ff;--edge:#8bb5e6}
+.direction-guting{--direction:#984500;--tint:#fff1df;--edge:#e5b477}
+.direction-other{--direction:#17634c;--tint:#edf5f0;--edge:#92b8a6}
+.quick{position:relative;padding-top:30px;border-top:5px solid var(--direction);background:var(--tint)}
+.quick.highlight{padding:30px 13px 10px;background:var(--tint);border:1px solid var(--edge);border-top:5px solid var(--direction)}
+.quick .quickname,.quick .quicktime{color:var(--direction)}
+.recommend{position:absolute;top:6px;left:13px;font-size:11px;font-weight:700;color:var(--direction)}
+.board{border:1px solid var(--edge);border-left:5px solid var(--direction);margin:16px 0}
+.board-head{background:var(--direction);color:white;padding:12px 13px}
+.board-head .count{color:white;opacity:.9}
+.board .bus{background:var(--tint)}
+.board .eta:not(.inactive):not(.now){color:var(--direction)}

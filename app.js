@@ -30,6 +30,14 @@ function switchOrigin(id,byManual=true){
  origin=id;persist();populate();render();updateWeather();window.scrollTo({top:0,behavior:'instant'});
 }
 function updateWeather(){try{WeatherBoard.setOrigin(catalog,state.groups[origin])}catch(e){console.warn('氣象載入失敗',e)}}
+async function autoLocate(){
+ $('locstatus').textContent='沿用上次起站・點 ◎ 定位';
+ try{
+  if(!navigator.permissions?.query)return;
+  const permission=await navigator.permissions.query({name:'geolocation'});
+  if(permission.state==='granted'&&!manual)locate();
+ }catch{}
+}
 function locate(force=false){
  if(!catalog)return;
  if(!navigator.geolocation){$('locstatus').textContent='無定位功能・使用上次起站';return}
@@ -94,6 +102,8 @@ function render(){
   else if(Math.ceil(dBest.seconds/60)>=4 && !gBest.far)highlight='guting';
  }
  if(data.length>1)for(const item of data){const best=quickChoice(item.rows,item.id==='guting'),quick=el('div','quick'+(highlight===item.id?' highlight':''));
+ quick.classList.add('direction-'+(['daan','guting'].includes(item.id)?item.id:'other'));
+ if(highlight===item.id)quick.append(el('span','recommend','優先考慮'));
  const label=el('div','quickname','往 '+stationName(item.id));quick.append(label);
  const time=el('div','quicktime');
  if(best){const [val,kind]=timeLabel(best);time.append(document.createTextNode(val));if(kind!=='now')time.append(el('small','',' 分'));quick.append(time,el('div','quickdetail',best.name+(best.far?' · 遠站':item.id==='guting'?' · 近站':'')))}
@@ -104,7 +114,7 @@ function render(){
  if(managing&&!C.fixed[origin]){const bar=el('div','managebar');const b=el('button','remove','移除這個起站');b.onclick=()=>{if(confirm('移除 '+stationName(origin)+' 的起站設定？其他起站的目的站不受影響。')){state.origins=state.origins.filter(x=>x!==origin);delete state.dest[origin];switchOrigin('fuxing');toast('已移除起站')}};bar.append(b);container.append(bar)}
  if(!destinations.length)container.append(el('div','empty','尚未設定目的站。'));
  for(const item of data){
-  const board=el('article','board');const head=el('div','board-head');head.append(el('h2','','往 '+stationName(item.id)));
+  const board=el('article','board direction-'+(['daan','guting'].includes(item.id)?item.id:'other'));const head=el('div','board-head');head.append(el('h2','','往 '+stationName(item.id)));
   if(managing&&!(C.defaults[origin]||[]).includes(item.id)){
    const b=el('button','remove','移除');b.onclick=()=>{state.dest[origin]=state.dest[origin].filter(x=>x!==item.id);persist();render();toast('已移除目的站')};head.append(b)
   }else head.append(el('span','count',item.routes.length+' 條直達路線'));
@@ -186,7 +196,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();
  try{
   catalog=await gzipJSON('catalog.json.gz',25000);
   if(!catalog.stations||!Array.isArray(catalog.paths))throw Error('站序格式錯誤');
-  $('catalogdate').textContent='站序資料 '+catalog.dates.blobbus.split(' ')[0];render();refresh();updateWeather();locate();
+  $('catalogdate').textContent='站序資料 '+catalog.dates.blobbus.split(' ')[0];render();refresh();updateWeather();autoLocate();
   setInterval(()=>{if(!document.hidden){render();refresh()}},25000);
  }catch(e){$('boards').replaceChildren(el('div','placeholder','無法載入站牌資料，請重新整理。'));$('locstatus').textContent='站牌資料載入失敗';console.error(e)}
 })();
